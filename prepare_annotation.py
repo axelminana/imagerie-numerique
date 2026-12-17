@@ -15,6 +15,8 @@
 
 2. Regrouper : une fois les feuilles remplies, les réunit dans annotations/annotations.csv.
     python prepare_annotation.py --merge
+   Pour une zone annotée après coup, ajouter ses feuilles sans écraser les autres :
+    python prepare_annotation.py --merge --out annotation_sf --append
 """
 from __future__ import annotations
 
@@ -200,12 +202,34 @@ def image_id_from_file(file_name: str) -> str:
     return match.group(1) if match else ""
 
 
-def merge(out_dir: Path = DEFAULT_OUT, output: Path = ANNOTATIONS_PATH) -> Path:
+def _read_existing(path: Path) -> list[dict]:
+    """Lignes d'un annotations.csv existant (liste vide s'il n'existe pas)."""
+    if not path.exists():
+        return []
+    with open(path, encoding="utf-8") as handle:
+        return [{c: row.get(c, "") for c in config.ANNOTATION_COLUMNS} for row in csv.DictReader(handle)]
+
+
+def merge(out_dir: Path = DEFAULT_OUT, output: Path = ANNOTATIONS_PATH,
+          mode: str = "new") -> Path:
     """Réunit les feuilles remplies dans annotations.csv (colonnes : config.ANNOTATION_COLUMNS).
 
     Accepte les feuilles enregistrées par Excel avec ; ou par Google Sheets avec ,.
     Signale les lignes incomplètes sans les rejeter.
+
+    mode indique quoi faire si output existe déjà et contient des annotations :
+        - "new"     : refuser, pour ne jamais écraser un travail d'annotation par erreur ;
+        - "append"  : ajouter les feuilles au fichier existant (cas d'une nouvelle zone) ;
+                      une image déjà présente est remplacée par sa nouvelle annotation ;
+        - "replace" : écraser le fichier.
     """
+    if mode not in ("new", "append", "replace"):
+        raise ValueError(f"mode inconnu : {mode!r}")
+    existing = _read_existing(output)
+    if existing and mode == "new":
+        raise RuntimeError(
+            f"{output} contient déjà {len(existing)} ligne(s) : utilisez --append pour y ajouter "
+            "ces feuilles, ou --replace pour l'écraser.")
     sheets = sorted(out_dir.glob("feuille_*.csv"))
     if not sheets:
         raise RuntimeError(f"Aucune feuille feuille_*.csv dans {out_dir}.")
@@ -226,6 +250,12 @@ def merge(out_dir: Path = DEFAULT_OUT, output: Path = ANNOTATIONS_PATH) -> Path:
             if from_name:
                 merged["image_id"] = from_name
             rows.append(merged)
+    if mode == "append" and existing:
+        new_ids = {row["image_id"] for row in rows}
+        kept = [row for row in existing if row["image_id"] not in new_ids]
+        log.info("%d ligne(s) existante(s) conservée(s), %d remplacée(s)",
+                 len(kept), len(existing) - len(kept))
+        rows = kept + rows
     output.parent.mkdir(parents=True, exist_ok=True)
     with open(output, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=config.ANNOTATION_COLUMNS)
@@ -247,11 +277,16 @@ def main(argv: list[str] | None = None) -> int:
                         help="dossier de préparation (défaut : %(default)s)")
     parser.add_argument("--merge", action="store_true",
                         help="regrouper les feuilles remplies dans annotations/annotations.csv")
+    parser.add_argument("--append", action="store_true",
+                        help="avec --merge : ajouter à annotations/annotations.csv au lieu de refuser")
+    parser.add_argument("--replace", action="store_true",
+                        help="avec --merge : écraser annotations/annotations.csv")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s : %(message)s")
     try:
         if args.merge:
-            merge(args.out)
+            mode = "append" if args.append else "replace" if args.replace else "new"
+            merge(args.out, mode=mode)
         elif args.zones:
             prepare(args.zones, args.annotateurs, args.out, args.doubles)
         else:

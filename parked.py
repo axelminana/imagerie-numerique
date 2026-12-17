@@ -86,15 +86,20 @@ def parked_by_clip(image_path: Path, detection: dict, processor, model,
     return _clip_decisions([crop], processor, model, device)[0]
 
 
-def _clip_decisions(crops: list, processor, model, device: str) -> list[bool]:
-    """Décision CLIP pour une liste de recadrages : garé si la probabilité totale
-    des descriptions « garé » atteint config.PARKED_CLIP_THRESHOLD."""
+def _clip_scores(crops: list, processor, model, device: str) -> list[float]:
+    """Score CLIP de chaque recadrage : probabilité totale des descriptions « garé »."""
     from filtering import clip_probabilities
 
     texts = config.PARKED_CLIP_PROMPTS + config.MOVING_CLIP_PROMPTS
     n_parked = len(config.PARKED_CLIP_PROMPTS)
-    return [sum(probs[:n_parked]) >= config.PARKED_CLIP_THRESHOLD
+    return [round(sum(probs[:n_parked]), 4)
             for probs in clip_probabilities(crops, texts, processor, model, device)]
+
+
+def _clip_decisions(crops: list, processor, model, device: str) -> list[bool]:
+    """Décision CLIP : garé si le score atteint config.PARKED_CLIP_THRESHOLD."""
+    return [score >= config.PARKED_CLIP_THRESHOLD
+            for score in _clip_scores(crops, processor, model, device)]
 
 
 def _image_paths(zone_dir: Path) -> dict[str, Path]:
@@ -130,8 +135,9 @@ def _mark_by_clip(vehicles: list[dict], zone_dir: Path, device: str) -> None:
                 images.clear()          # une seule image en mémoire à la fois (détections triées)
                 images[det["image_id"]] = load_rgb(paths[det["image_id"]])
             crops.append(crop_box(images[det["image_id"]], det, config.PARKED_CLIP_MARGIN))
-        for det, parked in zip(batch, _clip_decisions(crops, processor, model, device)):
-            det["parked"] = parked
+        for det, score in zip(batch, _clip_scores(crops, processor, model, device)):
+            det["parked_score"] = score       # gardé dans detections.csv pour régler le seuil
+            det["parked"] = score >= config.PARKED_CLIP_THRESHOLD
     del model
     free_gpu_memory()
 

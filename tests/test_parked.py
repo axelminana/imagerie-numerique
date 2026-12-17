@@ -119,3 +119,4 @@ def test_mark_parked_clip(monkeypatch, tmp_path):
     parked.mark_parked(dets, tmp_path, strategy="clip", device="cpu")
     assert [d["parked"] for d in dets] == [True, False, True]
     assert {d["parked_method"] for d in dets} == {"clip"}
+    assert [d.get("parked_score") for d in dets] == [0.8, 0.1, None]    # gardé pour le réglage
