@@ -134,8 +134,8 @@ DEFAULT_FILTER = "none"                     # provisoire : "blip2" ou "clip" qua
 # ---------------------------------------------------------------------------
 # Étape 3 : détection YOLO
 # ---------------------------------------------------------------------------
-DEFAULT_DETECTOR = "yolo11s.pt"
-DEFAULT_CONF = 0.4                          # à régler entre 0,25 et 0,5
+DEFAULT_DETECTOR = "yolo11x.pt"            # réglé le 17/12 : un peu meilleur que yolo11s
+DEFAULT_CONF = 0.15                         # réglé le 17/12 sur la partie réglage (0,4 ratait la moitié des objets)
 DEFAULT_IMGSZ = 1280
 RIDER_OVERLAP_THRESHOLD = 0.3               # part de la boîte de la personne couverte
 RIDER_CAPACITY: dict[str, int] = {"deux_roues": 1, "deux_roues_motorises": 2}  # conducteurs max
@@ -143,7 +143,21 @@ YOLO_BATCH_SIZE = 8                         # images par appel à YOLO
 N_DETECTION_EXAMPLES = 10                   # images annotées sauvegardées pour la soutenance
 EXAMPLES_DIR = "exemples_detection"
 PARKED_STRATEGIES: tuple[str, ...] = ("none", "geometry", "clip")
-DEFAULT_PARKED_STRATEGY = "none"            # provisoire : "geometry" ou "clip" quand R4 les aura codées
+DEFAULT_PARKED_STRATEGY = "geometry"
+PARKED_FOUR_WHEELERS: tuple[str, ...] = ("vehicules_legers", "camions")  # les bus ne sont jamais garés
+PARKED_LATERAL_RATIO = 1.0                  # décalage au centre, en largeurs de boîte (réglé le 17/12)
+PARKED_CLIP_PROMPTS: list[str] = [
+    "a car parked on the side of the street",
+    "a row of parked cars along the sidewalk",
+    "a car parked in a parking space",
+]
+MOVING_CLIP_PROMPTS: list[str] = [
+    "a car driving on the road",
+    "the back of a car driving ahead in traffic",
+    "a car waiting at a traffic light",
+]
+PARKED_CLIP_THRESHOLD = 0.5                 # à régler
+PARKED_CLIP_MARGIN = 0.2                    # marge autour de la boîte, en fraction de sa taille
 
 # ---------------------------------------------------------------------------
 # Étape 5 : analyse

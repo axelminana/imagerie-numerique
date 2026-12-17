@@ -50,10 +50,14 @@ def mark_riders(detections: list[dict],
     boîte du deux-roues. Les associations sont faites de la plus forte à la plus
     faible, chaque personne au plus une fois, dans la limite de
     config.RIDER_CAPACITY (un conducteur par vélo, deux par moto).
+    Chaque deux-roues reçoit aussi n_riders, son nombre de conducteurs : un
+    deux-roues sans conducteur est considéré comme stationné par parked.py.
     Les détections sont celles d'une seule image ; la liste est modifiée et retournée.
     """
     for det in detections:
         det["is_rider"] = False
+        if det["category"] in config.TWO_WHEELER_CATEGORIES:
+            det["n_riders"] = 0     # rempli plus bas ; sert au tri des stationnés
 
     persons = [i for i, d in enumerate(detections) if d["category"] == "pietons"]
     vehicles = [i for i, d in enumerate(detections)
@@ -73,6 +77,7 @@ def mark_riders(detections: list[dict],
     for fraction, p, v in sorted(pairs, reverse=True):
         if not detections[p]["is_rider"] and capacity[v] > 0:
             detections[p]["is_rider"] = True
+            detections[v]["n_riders"] += 1
             capacity[v] -= 1
     return detections
 
