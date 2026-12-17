@@ -401,7 +401,7 @@ def summary(results: dict[str, pd.DataFrame], split: str) -> str:
     if filt is not None:
         lines.append("Filtre (classe positive : image gardée)")
         for _, row in filt.iterrows():
-            lines.append(f"  {row['zone']:<18} n={row['n_images']:<4} précision {_fmt(row['precision'])} "
+            lines.append(f"  {row['zone']:<22} n={row['n_images']:<4} précision {_fmt(row['precision'])} "
                          f"rappel {_fmt(row['rappel'])} F1 {_fmt(row['f1'])} "
                          f"rejets corrects {row['vrais_rejets']}/{row['a_rejeter']}")
         lines.append("")
@@ -431,7 +431,7 @@ def summary(results: dict[str, pd.DataFrame], split: str) -> str:
     if parked is not None:
         lines.append("Stationnés et détection des véhicules")
         for _, row in parked.iterrows():
-            lines.append(f"  {row['zone']:<18} méthode {row['methode']:<10} stationnés annotés "
+            lines.append(f"  {row['zone']:<22} méthode {row['methode']:<10} stationnés annotés "
                          f"{row['stationnes_annotes']:.0f}, prédits {row['stationnes_predits']:.0f} "
                          f"(MAE {_fmt(row['stationnes_mae'])}) ; véhicules au total annotés "
                          f"{row['vehicules_annotes']:.0f}, détectés {row['vehicules_predits']:.0f}")

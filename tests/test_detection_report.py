@@ -136,6 +136,15 @@ def test_run_yolo_regroupe_les_classes(tmp_path, fake_yolo):
     assert 16 not in fake_yolo.calls[0]["classes"]           # le chien n'est pas demandé
 
 
+def test_exemples_d_un_ancien_lancement_effaces(tmp_path, fake_yolo):
+    examples = tmp_path / "exemples"
+    examples.mkdir()
+    (examples / "ancien.jpg").write_bytes(b"jpg")
+    detection.run_yolo([tmp_path / "1.jpg"], "faux.pt", conf=0.4, imgsz=1280, device="cpu",
+                       examples_dir=examples)
+    assert not (examples / "ancien.jpg").exists()
+
+
 def read_csv(path):
     with open(path, encoding="utf-8") as handle:
         return list(csv.DictReader(handle))

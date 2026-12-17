@@ -97,7 +97,8 @@ def run_yolo(image_paths: list[Path], model_path: str, conf: float, imgsz: int,
     Chaque détection contient les colonnes de detections.csv (sauf is_rider et
     parked, remplies ensuite) ainsi que image_width et image_height, utiles au
     tri des véhicules stationnés.
-    Si examples_dir est donné, les n_examples premières images y sont
+    Si examples_dir est donné, il est d'abord vidé de ses images (celles d'un
+    lancement précédent, avec d'autres réglages), puis les n_examples premières images y sont
     enregistrées avec leurs boîtes dessinées.
     """
     from tqdm import tqdm
@@ -107,6 +108,8 @@ def run_yolo(image_paths: list[Path], model_path: str, conf: float, imgsz: int,
     class_ids = [i for i, name in model.names.items() if name in config.COCO_TO_CATEGORY]
     if examples_dir is not None:
         examples_dir.mkdir(parents=True, exist_ok=True)
+        for old in examples_dir.glob("*.jpg"):    # exemples d'un lancement précédent
+            old.unlink()
 
     detections: list[dict] = []
     n_saved = 0
