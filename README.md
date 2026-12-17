@@ -85,6 +85,42 @@ dans Excel pour l'enregistrer.
 
 Les règles d'annotation sont dans `annotation/consigne.txt`.
 
+## Réglages (17/12/2026)
+
+Choisis sur la partie « reglage » du jeu annoté (73 images, 2 zones), en
+comparant les comptes prédits et annotés image par image (erreur absolue
+moyenne, MAE). La partie « test » n'a pas servi à choisir.
+
+Détection : `yolo11x.pt` avec un seuil de confiance de 0,15. Avec l'ancien
+réglage (`yolo11s.pt`, 0,4), YOLO ne trouvait qu'environ la moitié des objets
+annotés. Abaisser le seuil est ce qui compte le plus ; `yolo11x` est un peu
+meilleur que `yolo11s` à seuil égal, pour environ 3 minutes par zone de 75
+images sur CPU.
+
+| Modèle | Seuil | Piétons détectés / annotés | MAE piétons | Véhicules détectés / annotés | MAE véhicules |
+|---|---|---|---|---|---|
+| yolo11s | 0,40 | 420 / 822 | 5,95 | 239 / 446 | 3,20 |
+| yolo11s | 0,15 | 699 / 822 | 4,07 | 401 / 446 | 1,67 |
+| yolo11x | 0,15 | 744 / 822 | 3,85 | 424 / 446 | 1,63 |
+
+Véhicules : en circulation et stationnés confondus.
+
+Stationnés (`--parked geometry`, défaut) : un deux-roues sans conducteur est
+garé ; une voiture ou un camion dont le centre est à plus d'une largeur de
+boîte du centre de l'image est garé (`PARKED_LATERAL_RATIO = 1.0`) ; un bus
+n'est jamais garé. Véhicules en circulation, partie réglage :
+
+| Zone | Annotés | Sans tri (`none`) | Avec `geometry` |
+|---|---|---|---|
+| Carrefour des pistes | 70 | 251 | 73 |
+| Place du Dam | 91 | 173 | 48 |
+
+La règle suppose une photo prise depuis la chaussée, dans l'axe de la rue.
+Elle marche bien au carrefour des pistes, mais place du Dam, où beaucoup
+d'images sont prises à pied depuis la place, elle classe à tort environ la
+moitié des véhicules en circulation comme garés. `--parked clip` est une
+alternative à évaluer pour ce cas.
+
 ## Organisation
 
 | Fichier | Étape | Rôle |
@@ -118,8 +154,8 @@ section 5 du plan de travail.
 |---|---|
 | 1. Collecte | Fonctionnelle (API Graph, liste figée par zone) |
 | 2. Filtrage | BLIP-2 et CLIP codés, à régler sur le jeu annoté (`--filter none` reste le défaut) |
-| 3. Détection | Fonctionnelle (YOLO, regroupement des classes, conducteurs de deux-roues) |
-| 3. Stationnés | Seulement `--parked none` ; stratégies `geometry` et `clip` à coder (R4) |
+| 3. Détection | Fonctionnelle et réglée (yolo11x, seuil 0,15) |
+| 3. Stationnés | `geometry` réglée et par défaut ; `clip` codée, à régler |
 | 4. Rapport | Fonctionnel |
 | 5. Analyse | Fonctionnelle : indicateurs, bootstrap par séquence, khi-deux, graphiques |
 | Évaluation | Fonctionnelle : accord entre annotateurs, filtre et variantes, comptes, stationnés |
