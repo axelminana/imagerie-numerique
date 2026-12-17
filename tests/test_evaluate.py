@@ -173,6 +173,7 @@ def test_run_complet(tmp_path, annotations):
     results = evaluate.run([zone, tmp_path / "zone_absente"], annotations, "test", out)
     assert set(results) == {"accord", "filtre", "comptes", "stationnes"}
     assert (out / "filtre_test.csv").exists() and (out / "resume_test.txt").exists()
+    assert (out / "parts_annote_pipeline_test.png").exists()
     assert list(results["filtre"]["zone"]) == ["zone", evaluate.ALL_ZONES]
     assert "Filtre" in (out / "resume_test.txt").read_text(encoding="utf-8")
 
@@ -181,3 +182,11 @@ def test_partie_vide(tmp_path):
     path = write_csv(tmp_path / "a.csv", config.ANNOTATION_COLUMNS, [annotation("1", split="reglage")])
     with pytest.raises(RuntimeError, match="Aucune image"):
         evaluate.run([tmp_path], path, "test", tmp_path / "out")
+
+
+def test_noms_affiches(tmp_path, annotations):
+    zone = make_zone(tmp_path, {"1": True, "2": True}, [], {"1": {"pietons": 1}, "2": {}})
+    results = evaluate.run([zone], annotations, "test", tmp_path / "out", names=["Ma zone"])
+    assert list(results["filtre"]["zone"]) == ["Ma zone", evaluate.ALL_ZONES]
+    with pytest.raises(RuntimeError, match="autant de noms"):
+        evaluate.run([zone], annotations, "test", tmp_path / "out", names=["a", "b"])

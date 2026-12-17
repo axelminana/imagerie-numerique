@@ -1,27 +1,28 @@
-# Bornes minimales provisoires : figer les versions exactes avec
-# "pip freeze > requirements.txt" une fois l'environnement validé sur GPU (R1).
+# Versions avec lesquelles les résultats de resultats/ ont été obtenus
+# (Windows, Python 3.14, sur CPU, décembre 2026).
+# Pour un GPU, installer d'abord torch selon la version CUDA : https://pytorch.org
 
 # Collecte Mapillary
-requests>=2.31
-mercantile>=1.2
-vt2geojson>=0.2
-tqdm>=4.66
-python-dotenv>=1.0
+requests==2.34.2
+mercantile==1.2.1
+vt2geojson==0.2.1
+tqdm==4.70.2
+python-dotenv==1.2.4
 
 # Données, statistiques, graphiques
-numpy>=1.26
-pandas>=2.1
-scipy>=1.11
-matplotlib>=3.8
-opencv-python>=4.8
-pillow>=10.0
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+matplotlib==3.11.2
+opencv-python==5.1.0.95
+pillow==13.0.0
 
-# Modèles (installer torch selon la version CUDA du GPU : https://pytorch.org)
-torch>=2.2
-ultralytics>=8.3
-transformers>=4.44
-accelerate>=0.33
+# Modèles
+torch==2.15.0
+ultralytics==8.4.244
+transformers==5.27.1
+accelerate==1.16.0
 # bitsandbytes   # seulement pour BLIP-2 en 8 bits (BLIP2_LOAD_8BIT = True)
 
 # Tests
-pytest>=8.0
+pytest==9.2.0

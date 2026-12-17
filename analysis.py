@@ -10,7 +10,8 @@ Produit dans le dossier de sortie (section 6.6 du plan) :
     - parts_modales.png : parts modales par zone, barres empilées à 100 % ;
     - comparaison_zones.png : parts modales avec intervalles de confiance et
       taux de présence, catégorie par catégorie ;
-    - carte_<zone>.png : position des images de chaque zone ;
+    - carte_<zone>.png : position des images de chaque zone, avec le centre et
+      le cercle de config.DEFAULT_RADIUS_M ;
     - dates.png : années de prise de vue des images retenues.
 
 Les intervalles de confiance sont obtenus par bootstrap sur les séquences et
@@ -302,8 +303,38 @@ def plot_comparison(stats: pd.DataFrame, path: Path) -> None:
     plt.close(fig)
 
 
-def plot_map(zone_dir: Path, zone: str, path: Path) -> None:
-    """Position des images d'une zone : candidates, gardées par le filtre, rejetées."""
+METERS_PER_DEGREE_LAT = 111_195     # mètres par degré de latitude (sphère de rayon 6 371 km)
+
+
+def estimate_center(lat: np.ndarray, lon: np.ndarray, distance_m: np.ndarray) -> tuple[float, float]:
+    """Centre de la zone, retrouvé à partir de la distance de chaque image au centre.
+
+    metadata.csv ne garde pas les coordonnées demandées, mais la colonne
+    distance_m donne la distance de chaque image au centre : on cherche le
+    point qui reproduit au mieux ces distances (moindres carrés, en mètres,
+    dans un repère local plan, valable à l'échelle de quelques centaines de mètres).
+    """
+    from scipy.optimize import least_squares
+
+    ok = ~(np.isnan(lat) | np.isnan(lon) | np.isnan(distance_m))
+    lat, lon, distance_m = lat[ok], lon[ok], distance_m[ok]
+    lat0, lon0 = float(np.mean(lat)), float(np.mean(lon))
+    scale_x = METERS_PER_DEGREE_LAT * math.cos(math.radians(lat0))
+    x, y = (lon - lon0) * scale_x, (lat - lat0) * METERS_PER_DEGREE_LAT
+
+    def residuals(center: np.ndarray) -> np.ndarray:
+        return np.hypot(x - center[0], y - center[1]) - distance_m
+
+    nearest = np.argsort(distance_m)[:10]                 # départ : images les plus proches
+    start = np.array([x[nearest].mean(), y[nearest].mean()])
+    cx, cy = least_squares(residuals, start).x
+    return lat0 + cy / METERS_PER_DEGREE_LAT, lon0 + cx / scale_x
+
+
+def plot_map(zone_dir: Path, zone: str, path: Path,
+             radius_m: float = config.DEFAULT_RADIUS_M) -> None:
+    """Position des images d'une zone : candidates, gardées par le filtre, rejetées,
+    avec le centre de la zone et le cercle de rayon radius_m."""
     import matplotlib.pyplot as plt
 
     metadata = _read(zone_dir / config.METADATA_FILE, "download")
@@ -323,6 +354,18 @@ def plot_map(zone_dir: Path, zone: str, path: Path) -> None:
                edgecolor="#ffffff", linewidth=0.8, label="gardées par le filtre", zorder=3)
     ax.scatter(lon[selected & ~keep], lat[selected & ~keep], s=22, color=TEXT_DARK, marker="x",
                linewidth=1.2, label="rejetées par le filtre", zorder=4)
+    if "distance_m" in metadata and len(metadata) >= 3:
+        distance = pd.to_numeric(metadata["distance_m"], errors="coerce").to_numpy(dtype=float)
+        center_lat, center_lon = estimate_center(lat.to_numpy(dtype=float),
+                                                 lon.to_numpy(dtype=float), distance)
+        angle = np.linspace(0, 2 * math.pi, 200)
+        circle_lat = center_lat + radius_m / METERS_PER_DEGREE_LAT * np.sin(angle)
+        circle_lon = center_lon + radius_m / (METERS_PER_DEGREE_LAT
+                                              * math.cos(math.radians(center_lat))) * np.cos(angle)
+        ax.plot(circle_lon, circle_lat, color=TEXT_MUTED, linewidth=1, linestyle="--",
+                label=f"rayon de {radius_m:.0f} m", zorder=2)
+        ax.scatter([center_lon], [center_lat], s=90, color="#ec4647", marker="*",
+                   edgecolor="#ffffff", linewidth=0.8, label="centre", zorder=5)
     mean_lat = float(lat.mean()) if lat.notna().any() else 0.0
     ax.set_aspect(1 / math.cos(math.radians(mean_lat)))   # mètres égaux dans les deux sens
     ax.set_xlabel("longitude", color=TEXT_MUTED, fontsize=9)

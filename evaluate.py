@@ -9,6 +9,7 @@ choisir les seuils, la moitié « test » à l'évaluation finale. Les images de
 test ne servent jamais à régler.
 
 Exemples :
+    # noms affichés facultatifs : --names "Carrefour des pistes" "Place du Dam"
     # choisir la question BLIP-2 et le seuil CLIP sur la partie réglage
     python evaluate.py --zones data/carrefour_pistes data/damsplatz --split reglage
 
@@ -22,6 +23,7 @@ Produit dans le dossier de sortie (evaluation/ par défaut), pour la partie choi
       et pour une gamme de seuils CLIP (si filter_variants.csv existe) ;
     - comptes_<split>.csv : erreur sur les comptes et sur les parts modales, par catégorie ;
     - stationnes_<split>.csv : erreur sur le nombre de véhicules stationnés ;
+    - parts_annote_pipeline_<split>.png : parts modales annotées et prédites, par zone ;
     - resume_<split>.txt : résumé lisible de tout ce qui précède.
 
 Les images annotées deux fois sont fusionnées : décision « garder » à la
@@ -437,10 +439,66 @@ def summary(results: dict[str, pd.DataFrame], split: str) -> str:
     return "\n".join(lines)
 
 
+def plot_shares_vs_annotations(counts: pd.DataFrame, path: Path, split: str) -> None:
+    """Pour chaque zone, deux barres empilées à 100 % : parts modales annotées et
+    parts modales du pipeline, sur les mêmes images (comptes_<split>.csv)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    from analysis import GRID, TEXT_DARK, TEXT_MUTED, _label_color, _style_axes
+
+    zones = [z for z in dict.fromkeys(counts["zone"]) if z != ALL_ZONES] + [ALL_ZONES]
+    rows = [(zone, kind) for zone in zones for kind in ("annotée", "pipeline")]
+    fig, ax = plt.subplots(figsize=(9, 0.9 + 0.42 * len(rows) + 0.25 * len(zones)), dpi=150)
+    ypos, labels, y = [], [], 0.0
+    for zone in zones:
+        part = counts[counts["zone"] == zone].set_index("categorie")
+        n = int(part["n_images"].iloc[0])
+        for kind, column in (("annotée", "part_annotee"), ("pipeline", "part_predite")):
+            left = 0.0
+            for category in config.CATEGORIES:
+                share = float(part.loc[category, column]) if category in part.index else 0.0
+                if not share or np.isnan(share):
+                    continue
+                color = config.CATEGORY_COLORS[category]
+                ax.barh(y, share, left=left, height=0.7, color=color, edgecolor="#ffffff", linewidth=1.5)
+                if share >= 0.06:
+                    ax.text(left + share / 2, y, f"{share:.0%}", ha="center", va="center",
+                            fontsize=8, color=_label_color(color))
+                left += share
+            ypos.append(y)
+            labels.append(f"{zone} ({n} images), {kind}" if kind == "annotée" else kind)
+            y += 0.8
+        y += 0.5                                   # espace entre deux zones
+    handles = [plt.Rectangle((0, 0), 1, 1, color=config.CATEGORY_COLORS[c]) for c in config.CATEGORIES]
+    ax.legend(handles, [config.CATEGORY_LABELS[c] for c in config.CATEGORIES], ncol=3,
+              frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.08), fontsize=9,
+              labelcolor=TEXT_DARK)
+    ax.set_yticks(ypos, labels, fontsize=8.5)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1)
+    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
+    ax.grid(axis="x", color=GRID, linewidth=0.8)
+    _style_axes(ax)
+    ax.set_title(f"Parts modales : annotation à la main et pipeline (partie « {split} »)",
+                 loc="left", fontsize=11, color=TEXT_DARK)
+    fig.text(0.01, 0.005, "Usagers en circulation, sur les images gardées par le filtre et par les annotateurs.",
+             fontsize=7.5, color=TEXT_MUTED)
+    fig.tight_layout()
+    fig.savefig(path, bbox_inches="tight")
+    plt.close(fig)
+
+
 def run(zone_dirs: list[Path], annotations_csv: Path, split: str,
-        out_dir: Path = DEFAULT_OUT) -> dict[str, pd.DataFrame]:
-    """Calcule toutes les mesures disponibles et les écrit dans out_dir."""
+        out_dir: Path = DEFAULT_OUT, names: list[str] | None = None) -> dict[str, pd.DataFrame]:
+    """Calcule toutes les mesures disponibles et les écrit dans out_dir.
+
+    names donne le nom affiché de chaque zone (par défaut, le nom de son dossier).
+    """
     zone_dirs = [Path(z) for z in zone_dirs]
+    if names is not None and len(names) != len(zone_dirs):
+        raise RuntimeError("--names doit donner autant de noms que --zones")
     annotations = load_annotations(annotations_csv, split)
     if annotations.empty:
         raise RuntimeError(f"Aucune image annotée dans la partie {split!r}.")
@@ -468,13 +526,21 @@ def run(zone_dirs: list[Path], annotations_csv: Path, split: str,
     if table is not None:
         results["stationnes"] = _by_zone(table, parked_errors)
 
+    if names:
+        labels = {z.name: n for z, n in zip(zone_dirs, names)}
+        for key, frame in results.items():
+            if "zone" in frame:
+                frame["zone"] = frame["zone"].replace(labels)
+
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    names = {"accord": "accord_annotateurs.csv", "filtre": f"filtre_{split}.csv",
+    files = {"accord": "accord_annotateurs.csv", "filtre": f"filtre_{split}.csv",
              "variantes": f"variantes_filtre_{split}.csv", "comptes": f"comptes_{split}.csv",
              "stationnes": f"stationnes_{split}.csv"}
     for key, frame in results.items():
-        frame.to_csv(out_dir / names[key], index=False, encoding="utf-8", float_format="%.4f")
+        frame.to_csv(out_dir / files[key], index=False, encoding="utf-8", float_format="%.4f")
+    if "comptes" in results:
+        plot_shares_vs_annotations(results["comptes"], out_dir / f"parts_annote_pipeline_{split}.png", split)
     text = summary(results, split)
     (out_dir / f"resume_{split}.txt").write_text(text, encoding="utf-8")
     print(text)
@@ -491,10 +557,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--split", choices=("reglage", "test"), default="test")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT,
                         help="dossier des résultats (défaut : %(default)s)")
+    parser.add_argument("--names", nargs="+", default=None,
+                        help="nom affiché de chaque zone, dans l'ordre de --zones")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s : %(message)s")
     try:
-        run(args.zones, args.annotations, args.split, args.out)
+        run(args.zones, args.annotations, args.split, args.out, args.names)
     except RuntimeError as error:
         log.error("%s", error)
         return 1
