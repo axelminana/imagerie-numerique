@@ -1,0 +1,5 @@
+zone,n_images,a_garder,a_rejeter,vrais_gardes,faux_gardes,faux_rejets,vrais_rejets,precision,rappel,f1,specificite,exactitude
+Carrefour des pistes,38,38,0,38,0,0,0,1.0000,1.0000,1.0000,,1.0000
+Place du Dam,38,34,4,33,3,1,1,0.9167,0.9706,0.9429,0.2500,0.8947
+San Francisco,36,34,2,34,2,0,0,0.9444,1.0000,0.9714,0.0000,0.9444
+toutes zones,112,106,6,105,5,1,1,0.9545,0.9906,0.9722,0.1667,0.9464

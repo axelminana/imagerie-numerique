@@ -1,0 +1,5 @@
+zone,n_images,methode,stationnes_annotes,stationnes_predits,stationnes_mae,stationnes_biais,vehicules_annotes,vehicules_predits,vehicules_mae,vehicules_biais
+Carrefour des pistes,38,clip,222.0000,139.0000,2.5526,-2.1842,277.0000,261.0000,1.5263,-0.4211
+Place du Dam,33,clip,93.0000,110.0000,1.4848,0.5152,184.5000,185.0000,1.7121,0.0152
+San Francisco,34,clip,296.0000,267.0000,3.3824,-0.8529,564.0000,458.0000,3.8824,-3.1176
+toutes zones,105,clip,611.0000,516.0000,2.4857,-0.9048,1025.5000,904.0000,2.3476,-1.1571

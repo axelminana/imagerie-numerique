@@ -1,0 +1,19 @@
+zone,category,count,share,share_low,share_high,presence_rate,mean_per_image
+Carrefour des pistes,pietons,49,0.1586,0.0935,0.2245,0.3867,0.6533
+Carrefour des pistes,deux_roues,0,0.0,0.0,0.0,0.0,0.0
+Carrefour des pistes,deux_roues_motorises,0,0.0,0.0,0.0,0.0,0.0
+Carrefour des pistes,vehicules_legers,232,0.7508,0.6707,0.824,0.8533,3.0933
+Carrefour des pistes,bus,6,0.0194,0.0073,0.0337,0.08,0.08
+Carrefour des pistes,camions,22,0.0712,0.0423,0.1095,0.2667,0.2933
+Place du Dam,pietons,1391,0.8974,0.8583,0.9331,0.9859,19.5915
+Place du Dam,deux_roues,62,0.04,0.0255,0.057,0.4507,0.8732
+Place du Dam,deux_roues_motorises,2,0.0013,0.0,0.0038,0.0282,0.0282
+Place du Dam,vehicules_legers,61,0.0394,0.017,0.0681,0.3662,0.8592
+Place du Dam,bus,13,0.0084,0.003,0.0151,0.169,0.1831
+Place du Dam,camions,21,0.0135,0.0034,0.0267,0.2113,0.2958
+Hôtel de ville de San Francisco,pietons,234,0.3535,0.2842,0.4171,0.7746,3.2958
+Hôtel de ville de San Francisco,deux_roues,7,0.0106,0.0028,0.0189,0.0845,0.0986
+Hôtel de ville de San Francisco,deux_roues_motorises,3,0.0045,0.0,0.0141,0.0282,0.0423
+Hôtel de ville de San Francisco,vehicules_legers,360,0.5438,0.4857,0.6043,0.9296,5.0704
+Hôtel de ville de San Francisco,bus,20,0.0302,0.0131,0.0473,0.2113,0.2817
+Hôtel de ville de San Francisco,camions,38,0.0574,0.0385,0.0834,0.3662,0.5352
