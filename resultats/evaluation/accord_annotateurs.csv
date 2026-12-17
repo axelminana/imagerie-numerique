@@ -1,0 +1,9 @@
+mesure,n_images,accord,ecart_moyen,moyenne
+keep,20,1.0000,,
+pietons,18,0.6111,1.6111,4.6944
+deux_roues,18,0.8889,0.1667,0.7500
+deux_roues_motorises,18,1.0000,0.0000,0.0556
+vehicules_legers,18,0.8333,0.1667,0.7500
+bus,18,1.0000,0.0000,0.0000
+camions,18,0.8333,0.1667,0.3056
+stationnes,18,0.6111,0.7778,4.5000

@@ -1,0 +1,60 @@
+ÉVALUATION SUR LA PARTIE « reglage »
+
+Accord entre annotateurs (20 images en double)
+  keep : 100 % d'accord
+  pietons                écart moyen 1.61 (moyenne 4.69), identiques 61 %
+  deux_roues             écart moyen 0.17 (moyenne 0.75), identiques 89 %
+  deux_roues_motorises   écart moyen 0.00 (moyenne 0.06), identiques 100 %
+  vehicules_legers       écart moyen 0.17 (moyenne 0.75), identiques 83 %
+  bus                    écart moyen 0.00 (moyenne 0.00), identiques 100 %
+  camions                écart moyen 0.17 (moyenne 0.31), identiques 83 %
+  stationnes             écart moyen 0.78 (moyenne 4.50), identiques 61 %
+
+Filtre (classe positive : image gardée)
+  Carrefour des pistes n=37   précision 1.00 rappel 1.00 F1 1.00 rejets corrects 0/0
+  Place du Dam       n=36   précision 0.94 rappel 1.00 F1 0.97 rejets corrects 2/4
+  San Francisco      n=35   précision 0.97 rappel 1.00 F1 0.99 rejets corrects 0/1
+  toutes zones       n=108  précision 0.97 rappel 1.00 F1 0.99 rejets corrects 2/5
+
+Variantes du filtre, toutes zones, les 5 meilleures par F1
+  clip >= 0.10           précision 0.97 rappel 1.00 F1 0.99 rejets corrects 2/4
+  clip >= 0.15           précision 0.97 rappel 1.00 F1 0.99 rejets corrects 2/4
+  clip >= 0.20           précision 0.97 rappel 1.00 F1 0.99 rejets corrects 2/4
+  clip >= 0.25           précision 0.97 rappel 1.00 F1 0.99 rejets corrects 2/4
+  clip >= 0.30           précision 0.97 rappel 1.00 F1 0.99 rejets corrects 2/4
+
+Comptes (images gardées par le filtre et les annotateurs)
+  Carrefour des pistes (37 images)
+    pietons                annoté     16  prédit     26  MAE 0.45  biais +0.26  part 19 % -> 16 %
+    deux_roues             annoté      3  prédit      0  MAE 0.08  biais -0.08  part 3 % -> 0 %
+    deux_roues_motorises   annoté      0  prédit      0  MAE 0.00  biais +0.00  part 0 % -> 0 %
+    vehicules_legers       annoté     49  prédit    120  MAE 2.14  biais +1.92  part 57 % -> 73 %
+    bus                    annoté      2  prédit      4  MAE 0.11  biais +0.05  part 2 % -> 2 %
+    camions                annoté     16  prédit     14  MAE 0.30  biais -0.05  part 18 % -> 9 %
+  Place du Dam (32 images)
+    pietons                annoté    805  prédit    708  MAE 7.72  biais -3.03  part 90 % -> 90 %
+    deux_roues             annoté     52  prédit     34  MAE 1.06  biais -0.56  part 6 % -> 4 %
+    deux_roues_motorises   annoté      4  prédit      1  MAE 0.09  biais -0.09  part 0 % -> 0 %
+    vehicules_legers       annoté     23  prédit     30  MAE 0.47  biais +0.22  part 3 % -> 4 %
+    bus                    annoté      0  prédit      5  MAE 0.16  biais +0.16  part 0 % -> 1 %
+    camions                annoté     12  prédit     10  MAE 0.56  biais -0.06  part 1 % -> 1 %
+  San Francisco (34 images)
+    pietons                annoté    136  prédit    113  MAE 1.56  biais -0.68  part 29 % -> 33 %
+    deux_roues             annoté      4  prédit      2  MAE 0.06  biais -0.06  part 1 % -> 1 %
+    deux_roues_motorises   annoté      4  prédit      2  MAE 0.06  biais -0.06  part 1 % -> 1 %
+    vehicules_legers       annoté    282  prédit    195  MAE 3.97  biais -2.56  part 61 % -> 57 %
+    bus                    annoté     15  prédit      9  MAE 0.18  biais -0.18  part 3 % -> 3 %
+    camions                annoté     23  prédit     21  MAE 0.65  biais -0.06  part 5 % -> 6 %
+  toutes zones (103 images)
+    pietons                annoté    958  prédit    847  MAE 3.07  biais -1.07  part 66 % -> 65 %
+    deux_roues             annoté     59  prédit     36  MAE 0.38  biais -0.22  part 4 % -> 3 %
+    deux_roues_motorises   annoté      8  prédit      3  MAE 0.05  biais -0.05  part 1 % -> 0 %
+    vehicules_legers       annoté    354  prédit    345  MAE 2.22  biais -0.09  part 24 % -> 27 %
+    bus                    annoté     17  prédit     18  MAE 0.15  biais +0.01  part 1 % -> 1 %
+    camions                annoté     51  prédit     45  MAE 0.50  biais -0.06  part 4 % -> 3 %
+
+Stationnés et détection des véhicules
+  Carrefour des pistes méthode clip       stationnés annotés 188, prédits 113 (MAE 2.50) ; véhicules au total annotés 258, détectés 251
+  Place du Dam       méthode clip       stationnés annotés 97, prédits 94 (MAE 1.53) ; véhicules au total annotés 188, détectés 174
+  San Francisco      méthode clip       stationnés annotés 251, prédits 246 (MAE 2.38) ; véhicules au total annotés 579, détectés 475
+  toutes zones       méthode clip       stationnés annotés 536, prédits 453 (MAE 2.16) ; véhicules au total annotés 1024, détectés 900
