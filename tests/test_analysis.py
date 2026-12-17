@@ -168,3 +168,15 @@ def test_rapport_manquant_message_clair(tmp_path):
     zone = tmp_path / "vide"
     zone.mkdir()
     assert analysis.main(["--zones", str(zone), "--out", str(tmp_path / "f")]) == 1
+
+
+def test_centre_retrouve_a_partir_des_distances():
+    """Le centre de la zone est retrouvé à partir de distance_m, à moins d'un mètre."""
+    rng = np.random.default_rng(0)
+    center_lat, center_lon = 45.800413, 3.108813
+    x, y = rng.uniform(-200, 200, 300), rng.uniform(-200, 200, 300)
+    lat = center_lat + y / analysis.METERS_PER_DEGREE_LAT
+    lon = center_lon + x / (analysis.METERS_PER_DEGREE_LAT * np.cos(np.radians(center_lat)))
+    lat_hat, lon_hat = analysis.estimate_center(lat, lon, np.hypot(x, y))
+    assert abs(lat_hat - center_lat) * analysis.METERS_PER_DEGREE_LAT < 1
+    assert abs(lon_hat - center_lon) * analysis.METERS_PER_DEGREE_LAT * np.cos(np.radians(center_lat)) < 1

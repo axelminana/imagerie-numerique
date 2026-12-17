@@ -1,13 +1,22 @@
 # Secrets
 .env
 
-# Données et résultats (partagés par le Drive, pas par Git)
-data/
-figures/
+# Données et sorties de travail (non versionnées) ; les résultats à rendre
+# sont copiés dans resultats/ par exporter_resultats.py
+/data/
+/figures/
+/evaluation/
 *.jpg
 *.jpeg
 *.png
 !docs/**/*.png
+!resultats/**/*.png
+!resultats/**/*.jpg
+
+# Archives et fichiers temporaires à la racine
+/*.zip
+/trains.csv
+/verif.jpg
 
 # Poids des modèles
 *.pt
@@ -29,4 +38,5 @@ venv/
 Thumbs.db
 
 # Dossiers de travail des annotateurs (images et feuilles en cours)
-annotation/
+/annotation/
+/annotation_*/
