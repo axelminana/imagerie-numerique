@@ -99,7 +99,7 @@ Les règles d'annotation sont dans `annotation/consigne.txt`.
 
 ## Réglages (17/12/2026)
 
-Choisis sur la partie « reglage » du jeu annoté (73 images, 2 zones), en
+Choisis sur la partie « reglage » du jeu annoté, en
 comparant les comptes prédits et annotés image par image (erreur absolue
 moyenne, MAE). La partie « test » n'a pas servi à choisir.
 
@@ -133,21 +133,42 @@ Place du Dam, beaucoup de cyclistes n'étaient pas rattachés à leur vélo, qui
 était alors compté comme garé : 34 vélos en circulation au lieu de 24, pour
 52 annotés, sans effet notable sur les piétons.
 
-Stationnés (`--parked geometry`, défaut) : un deux-roues sans conducteur est
-garé ; une voiture ou un camion dont le centre est à plus d'une largeur de
-boîte du centre de l'image est garé (`PARKED_LATERAL_RATIO = 1.0`) ; un bus
-n'est jamais garé. Véhicules en circulation, partie réglage :
+Stationnés (`--parked clip`, défaut) : un deux-roues sans conducteur est
+garé ; un bus n'est jamais garé ; chaque voiture ou camion est recadré et
+comparé par CLIP à des descriptions « garé » et « en circulation », et il est
+garé si le score atteint 0,4 (`PARKED_CLIP_THRESHOLD`). Seuil choisi sur la
+partie réglage des trois zones. La règle géométrique (`--parked geometry` :
+garé si le centre de la boîte est à plus d'une largeur de boîte du centre de
+l'image) reste disponible.
 
-| Zone | Annotés | Sans tri (`none`) | Avec `geometry` |
+Véhicules en circulation (voitures, camions, bus, deux-roues), partie réglage :
+
+| Zone | Annotés | Sans tri | `geometry` | `clip` (0,4) |
+|---|---|---|---|---|
+| Carrefour des pistes | 70 | 251 | 73 | 138 |
+| Place du Dam | 91 | 174 | 58 | 80 |
+| San Francisco | 328 | 475 | 63 | 229 |
+
+Part des véhicules légers parmi les usagers en circulation, partie réglage :
+
+| Zone | Annotée | `geometry` | `clip` (0,4) |
 |---|---|---|---|
-| Carrefour des pistes | 70 | 251 | 73 |
-| Place du Dam | 91 | 173 | 48 |
+| Carrefour des pistes | 57 % | 56 % | 73 % |
+| Place du Dam | 3 % | 2 % | 4 % |
+| San Francisco | 61 % | 26 % | 57 % |
 
-La règle suppose une photo prise depuis la chaussée, dans l'axe de la rue.
-Elle marche bien au carrefour des pistes, mais place du Dam, où beaucoup
-d'images sont prises à pied depuis la place, elle classe à tort environ la
-moitié des véhicules en circulation comme garés. `--parked clip` est une
-alternative à évaluer pour ce cas.
+La règle géométrique suppose une rue étroite vue dans son axe : parfaite au
+carrefour des pistes, elle classe comme garées la plupart des voitures qui
+roulent sur les grandes avenues de San Francisco. CLIP est le seul réglage
+correct dans les trois zones, au prix d'une surestimation des voitures en
+circulation au carrefour des pistes (73 % au lieu de 57 %).
+
+Un autre seuil CLIP s'applique sans relancer CLIP :
+
+```bash
+python parked.py --zones data/carrefour_pistes data/damsplatz data/san_francisco --threshold 0.4
+python main.py -lat 45.800413 -lon 3.108813 --zone carrefour_pistes --steps report
+```
 
 ## Organisation
 
@@ -183,7 +204,7 @@ section 5 du plan de travail.
 | 1. Collecte | Fonctionnelle (API Graph, liste figée par zone) |
 | 2. Filtrage | CLIP réglé et par défaut (seuil 0,2) ; BLIP-2 codé, non évalué faute de GPU |
 | 3. Détection | Fonctionnelle et réglée (yolo11x, seuil 0,15) |
-| 3. Stationnés | `geometry` réglée et par défaut ; `clip` codée, à régler |
+| 3. Stationnés | `clip` réglée et par défaut (seuil 0,4) ; `geometry` disponible |
 | 4. Rapport | Fonctionnel |
 | 5. Analyse | Fonctionnelle : indicateurs, bootstrap par séquence, khi-deux, graphiques |
 | Évaluation | Fonctionnelle : accord entre annotateurs, filtre et variantes, comptes, stationnés |

@@ -5,8 +5,9 @@ Remplit les colonnes parked et parked_method des détections de véhicules
 
 Stratégies (config.PARKED_STRATEGIES) :
     - "none"     : aucun véhicule n'est marqué stationné (référence)
-    - "geometry" : règles simples sur la détection (stratégie par défaut)
+    - "geometry" : règle sur la position de la boîte dans l'image
     - "clip"     : question à CLIP sur le recadrage de chaque voiture ou camion
+                   (stratégie par défaut)
 
 Dans les deux dernières stratégies, les deux-roues suivent la même règle : un
 vélo ou une moto sans conducteur (n_riders nul, calculé par mark_riders) est
@@ -20,11 +21,25 @@ fois sa propre largeur par rapport au centre de l'image est considéré comme
 garé sur le côté. Diviser par la largeur de la boîte rend la règle à peu près
 indépendante de la distance : plus un véhicule est loin, plus il est petit et
 plus il est proche du centre, dans les mêmes proportions.
-Seuil choisi sur la partie « reglage » du jeu annoté (voir README, section Réglages).
+Cette règle marche dans les rues étroites (carrefour des pistes) mais pas sur
+les grandes avenues à plusieurs voies (San Francisco), où les voitures qui
+roulent sur les voies latérales passent pour garées.
+
+Stratégie CLIP : chaque voiture ou camion est recadré avec une marge et
+comparé à des descriptions « garé » et « en circulation » (config) ; il est
+garé si la probabilité des descriptions « garé » atteint
+config.PARKED_CLIP_THRESHOLD. Le score est gardé dans detections.csv
+(parked_score) : un autre seuil s'applique sans relancer CLIP avec
+    python parked.py --zones data/carrefour_pistes --threshold 0.35
+puis l'étape report. Seuils choisis sur la partie « reglage » du jeu annoté
+(voir README, section Réglages).
 """
 from __future__ import annotations
 
+import argparse
+import csv
 import logging
+import sys
 from pathlib import Path
 
 import config
@@ -104,8 +119,6 @@ def _clip_decisions(crops: list, processor, model, device: str) -> list[bool]:
 
 def _image_paths(zone_dir: Path) -> dict[str, Path]:
     """image_id -> chemin de l'image, d'après metadata.csv."""
-    import csv
-
     paths = {}
     with open(zone_dir / config.METADATA_FILE, encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
@@ -178,3 +191,53 @@ def mark_parked(detections: list[dict], zone_dir: Path,
     n_parked = sum(bool(d["parked"]) for d in vehicles)
     log.info("Stationnés (%s) : %d véhicule(s) sur %d", strategy, n_parked, len(vehicles))
     return detections
+
+
+# ---------------------------------------------------------------------------
+# Nouveau seuil sans relancer CLIP
+# ---------------------------------------------------------------------------
+def rethreshold(zone_dir: Path, threshold: float = config.PARKED_CLIP_THRESHOLD) -> int:
+    """Réapplique un seuil CLIP aux détections déjà calculées avec --parked clip.
+
+    Seules les voitures et camions qui ont un parked_score sont modifiés ; les
+    deux-roues et les bus gardent leur décision. Réécrit detections.csv et
+    retourne le nombre de véhicules garés. Il faut ensuite relancer l'étape report.
+    """
+    path = Path(zone_dir) / config.DETECTIONS_FILE
+    if not path.exists():
+        raise RuntimeError(f"{path} introuvable : lancez d'abord l'étape detect.")
+    with open(path, encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    scored = [r for r in rows if r.get("parked_score", "").strip()]
+    if not scored:
+        raise RuntimeError(f"{path} ne contient aucun score CLIP : relancez detect avec --parked clip.")
+    for row in scored:
+        row["parked"] = float(row["parked_score"]) >= threshold
+    with open(path, "w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=config.DETECTION_COLUMNS, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+    n_parked = sum(str(r["parked"]) == "True" for r in rows)
+    log.info("%s : seuil %.2f, %d véhicule(s) garé(s)", Path(zone_dir).name, threshold, n_parked)
+    return n_parked
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Réapplique le seuil CLIP des stationnés à une ou plusieurs zones."""
+    parser = argparse.ArgumentParser(description="Nouveau seuil CLIP pour les stationnés, sans relancer CLIP.")
+    parser.add_argument("--zones", nargs="+", type=Path, required=True)
+    parser.add_argument("--threshold", type=float, default=config.PARKED_CLIP_THRESHOLD,
+                        help="seuil (défaut : %(default)s, valeur de config.py)")
+    args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s : %(message)s")
+    try:
+        for zone in args.zones:
+            rethreshold(zone, args.threshold)
+    except RuntimeError as error:
+        log.error("%s", error)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
