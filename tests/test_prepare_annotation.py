@@ -101,3 +101,16 @@ def test_regroupement(tmp_path, monkeypatch):
         merged = list(reader)
     assert len(merged) == 8 and all(r["keep"] == "oui" and r["stationnes"] == "2" for r in merged)
     assert {r["annotateur"] for r in merged} == {"A", "B"}
+
+
+def test_identifiant_abime_par_excel(tmp_path):
+    out = tmp_path / "annotation"
+    out.mkdir()
+    with open(out / "feuille_A.csv", "w", newline="", encoding="utf-8-sig") as handle:
+        writer = csv.DictWriter(handle, fieldnames=pa.SHEET_COLUMNS, delimiter=";")
+        writer.writeheader()
+        writer.writerow({"fichier": "A/001_6130643723718656.jpg", "image_id": "6,13064E+15",
+                         "split": "test", "annotateur": "A", "keep": "non"})
+    path = pa.merge(out, tmp_path / "annotations.csv")
+    with open(path, encoding="utf-8") as handle:
+        assert next(csv.DictReader(handle))["image_id"] == "6130643723718656"

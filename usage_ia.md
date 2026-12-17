@@ -12,3 +12,4 @@ Chaque usage est consigné ici au moment où il a lieu.
 | 25/11/2026 | Axel | Claude (Anthropic) | Implémentation de l'analyse statistique et des graphiques (`analysis.py`) et de ses tests (`tests/test_analysis.py`) | Étape 5 : analyse |
 | 25/11/2026 | Axel | Claude (Anthropic) | Préparation des diapositives de la revue de projet du 26/11 | Revue de projet |
 | 26/11/2026 | Axel | Claude (Anthropic) | Script de préparation et de regroupement des annotations (`prepare_annotation.py`), consigne d'annotation et tests | Évaluation : jeu annoté |
+| 17/12/2026 | Axel | Claude (Anthropic) | Regroupement et vérification des trois feuilles d'annotation (identifiants abîmés par Excel, cases vides), implémentation de `evaluate.py` et de ses tests, reprise des identifiants dans `prepare_annotation.py` | Évaluation |

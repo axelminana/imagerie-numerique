@@ -35,8 +35,9 @@ python main.py -lat 45.800413 -lon 3.108813 --zone carrefour_pistes --steps dete
 # analyse comparée de plusieurs zones
 python analysis.py --zones data/carrefour_pistes data/damsplatz --names "Carrefour des pistes" "Place du Dam" --out figures/
 
-# évaluation sur le jeu annoté
-python evaluate.py --zone data/carrefour_pistes --split test
+# évaluation sur le jeu annoté (résultats dans evaluation/)
+python evaluate.py --zones data/carrefour_pistes data/damsplatz --split reglage
+python evaluate.py --zones data/carrefour_pistes data/damsplatz --split test
 
 # compter les images disponibles autour d'un point (choix des zones)
 python mapillary_client.py -lat 45.800413 -lon 3.108813 --radius 200
@@ -55,6 +56,9 @@ python filtering.py --zone data/carrefour_pistes --method blip2
 # toutes les variantes (3 questions BLIP-2, question de rejet, score CLIP)
 # dans filter_variants.csv, pour choisir la règle sur le jeu annoté
 python filtering.py --zone data/carrefour_pistes --variants
+
+# comparer les variantes sur la partie réglage : variantes_filtre_reglage.csv
+python evaluate.py --zones data/carrefour_pistes data/damsplatz --split reglage
 ```
 
 Les modèles sont téléchargés au premier lancement depuis Hugging Face :
@@ -74,6 +78,10 @@ python prepare_annotation.py --zones data/carrefour_pistes data/damsplatz --anno
 # une fois les feuilles remplies : les regrouper dans annotations/annotations.csv
 python prepare_annotation.py --merge
 ```
+
+Les identifiants que Excel abîme (`6,13064E+15`) sont repris dans le nom
+du fichier image lors du regroupement. Ne pas rouvrir `annotations.csv`
+dans Excel pour l'enregistrer.
 
 Les règles d'annotation sont dans `annotation/consigne.txt`.
 
@@ -114,4 +122,5 @@ section 5 du plan de travail.
 | 3. Stationnés | Seulement `--parked none` ; stratégies `geometry` et `clip` à coder (R4) |
 | 4. Rapport | Fonctionnel |
 | 5. Analyse | Fonctionnelle : indicateurs, bootstrap par séquence, khi-deux, graphiques |
-| Évaluation | À coder (R4) |
+| Évaluation | Fonctionnelle : accord entre annotateurs, filtre et variantes, comptes, stationnés |
+| Jeu annoté | 149 images (2 zones), dont 20 annotées deux fois |

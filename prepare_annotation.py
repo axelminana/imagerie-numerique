@@ -22,6 +22,7 @@ import argparse
 import csv
 import logging
 import random
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -193,6 +194,12 @@ def prepare(zone_dirs: list[Path], annotators: list[str], out_dir: Path = DEFAUL
     return rows
 
 
+def image_id_from_file(file_name: str) -> str:
+    """Identifiant de l'image tiré du nom "Axel/001_<image_id>.jpg" ("" si absent)."""
+    match = re.search(r"\d+_(\d+)\.jpg$", file_name.strip())
+    return match.group(1) if match else ""
+
+
 def merge(out_dir: Path = DEFAULT_OUT, output: Path = ANNOTATIONS_PATH) -> Path:
     """Réunit les feuilles remplies dans annotations.csv (colonnes : config.ANNOTATION_COLUMNS).
 
@@ -212,7 +219,13 @@ def merge(out_dir: Path = DEFAULT_OUT, output: Path = ANNOTATIONS_PATH) -> Path:
                 log.warning("%s, %s : keep vaut %r (attendu oui ou non)", sheet.name, row.get("fichier"), keep)
             elif keep == "oui" and any(not (row.get(c) or "").strip() for c in config.CATEGORIES):
                 log.warning("%s, %s : comptes incomplets", sheet.name, row.get("fichier"))
-            rows.append({c: (row.get(c) or "").strip() for c in config.ANNOTATION_COLUMNS})
+            merged = {c: (row.get(c) or "").strip() for c in config.ANNOTATION_COLUMNS}
+            # Excel transforme les longs identifiants en 6,13064E+15 : on les reprend
+            # dans le nom du fichier image (001_<image_id>.jpg), qui n'est pas abîmé.
+            from_name = image_id_from_file(row.get("fichier") or "")
+            if from_name:
+                merged["image_id"] = from_name
+            rows.append(merged)
     output.parent.mkdir(parents=True, exist_ok=True)
     with open(output, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=config.ANNOTATION_COLUMNS)
