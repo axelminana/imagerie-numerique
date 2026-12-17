@@ -120,6 +120,7 @@ CLIP_POSITIVE_PROMPTS: list[str] = [
     "a city street seen from the sidewalk",
     "a road seen from a car dashboard camera",
     "an empty road with no cars",
+    "a busy pedestrian square or street in a city",
 ]
 CLIP_NEGATIVE_PROMPTS: list[str] = [
     "a parking lot full of parked cars",
@@ -127,9 +128,9 @@ CLIP_NEGATIVE_PROMPTS: list[str] = [
     "a building facade",
     "a blurry photo",
 ]
-CLIP_KEEP_THRESHOLD = 0.5                   # à régler
+CLIP_KEEP_THRESHOLD = 0.2                   # à régler
 VLM_BATCH_SIZE = 8                          # images par lot pour BLIP-2 et CLIP
-DEFAULT_FILTER = "none"                     # provisoire : "blip2" ou "clip" quand R2 les aura codés
+DEFAULT_FILTER = "clip"                     # provisoire : "blip2" ou "clip" quand R2 les aura codés
 
 # ---------------------------------------------------------------------------
 # Étape 3 : détection YOLO
