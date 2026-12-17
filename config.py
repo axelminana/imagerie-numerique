@@ -60,7 +60,8 @@ METADATA_COLUMNS: list[str] = [
 FILTER_COLUMNS: list[str] = ["image_id", "method", "answer", "score", "keep"]
 DETECTION_COLUMNS: list[str] = [
     "image_id", "coco_class", "category", "conf",
-    "x1", "y1", "x2", "y2", "is_rider", "parked", "parked_method",
+    "x1", "y1", "x2", "y2", "image_width", "image_height",
+    "is_rider", "n_riders", "parked", "parked_method", "parked_score",
 ]
 REPORT_COLUMNS: list[str] = ["image"] + CATEGORIES
 STATS_COLUMNS: list[str] = [
@@ -128,9 +129,9 @@ CLIP_NEGATIVE_PROMPTS: list[str] = [
     "a building facade",
     "a blurry photo",
 ]
-CLIP_KEEP_THRESHOLD = 0.2                   # à régler
+CLIP_KEEP_THRESHOLD = 0.2                   # réglé le 17/12 : milieu de la plage 0,10-0,30 où toutes les bonnes images sont gardées
 VLM_BATCH_SIZE = 8                          # images par lot pour BLIP-2 et CLIP
-DEFAULT_FILTER = "clip"                     # provisoire : "blip2" ou "clip" quand R2 les aura codés
+DEFAULT_FILTER = "clip"                     # réglé le 17/12 sur la partie réglage
 
 # ---------------------------------------------------------------------------
 # Étape 3 : détection YOLO
@@ -138,7 +139,7 @@ DEFAULT_FILTER = "clip"                     # provisoire : "blip2" ou "clip" qua
 DEFAULT_DETECTOR = "yolo11x.pt"            # réglé le 17/12 : un peu meilleur que yolo11s
 DEFAULT_CONF = 0.15                         # réglé le 17/12 sur la partie réglage (0,4 ratait la moitié des objets)
 DEFAULT_IMGSZ = 1280
-RIDER_OVERLAP_THRESHOLD = 0.3               # part de la boîte de la personne couverte
+RIDER_OVERLAP_THRESHOLD = 0.2               # part de la boîte de la personne couverte (réglé le 17/12, 0,3 auparavant)
 RIDER_CAPACITY: dict[str, int] = {"deux_roues": 1, "deux_roues_motorises": 2}  # conducteurs max
 YOLO_BATCH_SIZE = 8                         # images par appel à YOLO
 N_DETECTION_EXAMPLES = 10                   # images annotées sauvegardées pour la soutenance

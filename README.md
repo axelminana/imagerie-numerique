@@ -32,8 +32,13 @@ python main.py -lat 45.800413 -lon 3.108813 --zone carrefour_pistes --max-images
 # relancer seulement certaines étapes
 python main.py -lat 45.800413 -lon 3.108813 --zone carrefour_pistes --steps detect,report
 
-# analyse comparée de plusieurs zones
-python analysis.py --zones data/carrefour_pistes data/damsplatz --names "Carrefour des pistes" "Place du Dam" --out figures/
+# les trois zones étudiées (guillemets autour de -lon si la longitude est négative, sous PowerShell)
+python main.py -lat 45.800413 -lon 3.108813 --zone carrefour_pistes --max-images 75
+python main.py -lat 52.373095 -lon 4.892453 --zone damsplatz --max-images 75
+python main.py -lat 37.7793 '-lon=-122.4193' --zone san_francisco --max-images 75
+
+# analyse comparée des trois zones
+python analysis.py --zones data/carrefour_pistes data/damsplatz data/san_francisco --names "Carrefour des pistes" "Place du Dam" "Hôtel de ville de San Francisco" --out figures/
 
 # évaluation sur le jeu annoté (résultats dans evaluation/)
 python evaluate.py --zones data/carrefour_pistes data/damsplatz --split reglage
@@ -77,7 +82,14 @@ python prepare_annotation.py --zones data/carrefour_pistes data/damsplatz --anno
 
 # une fois les feuilles remplies : les regrouper dans annotations/annotations.csv
 python prepare_annotation.py --merge
+
+# zone annotée après coup : ajouter ses feuilles sans écraser les autres
+python prepare_annotation.py --zones data/san_francisco --annotateurs Axel Ilan --doubles 0 --out annotation_sf
+python prepare_annotation.py --merge --out annotation_sf --append
 ```
+
+`--merge` refuse d'écraser un `annotations.csv` qui contient déjà des
+annotations : il faut choisir `--append` (ajout) ou `--replace` (écrasement).
 
 Les identifiants que Excel abîme (`6,13064E+15`) sont repris dans le nom
 du fichier image lors du regroupement. Ne pas rouvrir `annotations.csv`
@@ -104,6 +116,22 @@ images sur CPU.
 | yolo11x | 0,15 | 744 / 822 | 3,85 | 424 / 446 | 1,63 |
 
 Véhicules : en circulation et stationnés confondus.
+
+Filtre : CLIP, seuil 0,2 (`CLIP_KEEP_THRESHOLD`). Les descriptions positives
+d'origine ne parlaient que de rues vues depuis la chaussée ; les images de la
+place du Dam (place piétonne, pleine de monde, sans voiture) avaient alors des
+scores bas, jusqu'à 0,14, alors qu'elles sont exploitables. Après l'ajout de
+« a busy pedestrian square or street in a city », tous les seuils de 0,10 à
+0,30 gardent les 69 bonnes images et rejettent 2 des 4 images inutilisables ;
+le seuil est pris au milieu de cette plage. Les deux images inutilisables
+restantes ont des scores de 0,75 et 0,93 : aucun seuil ne les écarte sans
+perdre de bonnes images. Sur ces zones, presque toutes les images Mapillary
+sont exploitables et le filtre joue un rôle secondaire.
+
+Conducteurs de deux-roues : `RIDER_OVERLAP_THRESHOLD` passe de 0,3 à 0,2.
+Place du Dam, beaucoup de cyclistes n'étaient pas rattachés à leur vélo, qui
+était alors compté comme garé : 34 vélos en circulation au lieu de 24, pour
+52 annotés, sans effet notable sur les piétons.
 
 Stationnés (`--parked geometry`, défaut) : un deux-roues sans conducteur est
 garé ; une voiture ou un camion dont le centre est à plus d'une largeur de
@@ -153,10 +181,11 @@ section 5 du plan de travail.
 | Étape | État |
 |---|---|
 | 1. Collecte | Fonctionnelle (API Graph, liste figée par zone) |
-| 2. Filtrage | BLIP-2 et CLIP codés, à régler sur le jeu annoté (`--filter none` reste le défaut) |
+| 2. Filtrage | CLIP réglé et par défaut (seuil 0,2) ; BLIP-2 codé, non évalué faute de GPU |
 | 3. Détection | Fonctionnelle et réglée (yolo11x, seuil 0,15) |
 | 3. Stationnés | `geometry` réglée et par défaut ; `clip` codée, à régler |
 | 4. Rapport | Fonctionnel |
 | 5. Analyse | Fonctionnelle : indicateurs, bootstrap par séquence, khi-deux, graphiques |
 | Évaluation | Fonctionnelle : accord entre annotateurs, filtre et variantes, comptes, stationnés |
-| Jeu annoté | 149 images (2 zones), dont 20 annotées deux fois |
+| Jeu annoté | 220 images (3 zones), dont 20 annotées deux fois |
+| Zones | Carrefour des pistes (Clermont), place du Dam (Amsterdam), hôtel de ville de San Francisco |

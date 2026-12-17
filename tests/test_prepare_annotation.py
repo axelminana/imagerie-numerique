@@ -114,3 +114,50 @@ def test_identifiant_abime_par_excel(tmp_path):
     path = pa.merge(out, tmp_path / "annotations.csv")
     with open(path, encoding="utf-8") as handle:
         assert next(csv.DictReader(handle))["image_id"] == "6130643723718656"
+
+
+def write_filled_sheet(out, name, rows):
+    """Feuille remplie à la main : rows = [(image_id, keep, pietons)]."""
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / f"feuille_{name}.csv", "w", newline="", encoding="utf-8-sig") as handle:
+        writer = csv.DictWriter(handle, fieldnames=pa.SHEET_COLUMNS, delimiter=";")
+        writer.writeheader()
+        for number, (image_id, keep, pietons) in enumerate(rows, start=1):
+            counts = {c: "0" for c in config.CATEGORIES} if keep == "oui" else {}
+            if keep == "oui":
+                counts["pietons"] = str(pietons)
+            writer.writerow({"fichier": f"{name}/{number:03d}_{image_id}.jpg", "image_id": image_id,
+                             "split": "test", "annotateur": name, "keep": keep, **counts,
+                             "stationnes": "0" if keep == "oui" else ""})
+
+
+def merged_ids(path):
+    with open(path, encoding="utf-8") as handle:
+        return [(r["image_id"], r["pietons"]) for r in csv.DictReader(handle)]
+
+
+def test_merge_refuse_d_ecraser(tmp_path):
+    output = tmp_path / "annotations.csv"
+    write_filled_sheet(tmp_path / "a", "A", [("11", "oui", 1)])
+    pa.merge(tmp_path / "a", output)
+    with pytest.raises(RuntimeError, match="--append"):
+        pa.merge(tmp_path / "a", output)
+
+
+def test_merge_ajoute_une_zone(tmp_path):
+    output = tmp_path / "annotations.csv"
+    write_filled_sheet(tmp_path / "a", "A", [("11", "oui", 1), ("12", "non", 0)])
+    pa.merge(tmp_path / "a", output)
+    # nouvelle zone, plus une image déjà annotée qui est corrigée
+    write_filled_sheet(tmp_path / "sf", "B", [("21", "oui", 5), ("11", "oui", 3)])
+    pa.merge(tmp_path / "sf", output, mode="append")
+    assert merged_ids(output) == [("12", ""), ("21", "5"), ("11", "3")]
+
+
+def test_merge_remplace(tmp_path):
+    output = tmp_path / "annotations.csv"
+    write_filled_sheet(tmp_path / "a", "A", [("11", "oui", 1)])
+    pa.merge(tmp_path / "a", output)
+    write_filled_sheet(tmp_path / "b", "B", [("21", "oui", 2)])
+    pa.merge(tmp_path / "b", output, mode="replace")
+    assert merged_ids(output) == [("21", "2")]
