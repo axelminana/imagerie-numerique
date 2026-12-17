@@ -1,1 +1,170 @@
 image_id,split,keep,pietons,deux_roues,deux_roues_motorises,vehicules_legers,bus,camions,stationnes,annotateur,commentaire
+590500230122872,reglage,oui,22,4,0,0,0,0,0,Axel,
+514567499759343,reglage,oui,2,0,0,0,0,0,17,Axel,17 voitures stationnées
+496803471753305,reglage,oui,0,0,0,1,0,0,4,Axel,
+530287793330549,reglage,oui,34,2,0,0,0,0,1,Axel,
+1884800809054259,test,oui,0,0,0,2,0,0,0,Axel,
+940908055592220,test,oui,0,0,0,1,0,0,5,Axel,
+1144697732717334,reglage,oui,36,1,0,2,0,0,2,Axel,
+788113975470281,test,oui,3,0,0,0,0,0,5,Axel,
+296623305279011,reglage,oui,2,0,0,1,0,1,3,Axel,
+1167839663979451,reglage,oui,20,0,0,0,0,0,0,Axel,
+27217825194480168,test,oui,0,0,0,0,0,0,5,Axel,
+219327766303067,test,oui,0,0,0,1,0,0,3,Axel,
+3888758284675603,reglage,oui,24,3,2,4,0,0,0,Axel,
+1123655728492049,test,oui,19,0,0,0,0,0,0,Axel,
+178348330926607,test,oui,1,0,0,1,0,0,6,Axel,
+455373265722516,reglage,oui,0,0,0,2,0,1,0,Axel,
+519138416125091,reglage,oui,0,0,0,0,0,1,0,Axel,
+1219240011844862,reglage,oui,0,0,0,2,0,1,10,Axel,
+146887861363606,test,oui,30,0,0,3,0,0,1,Axel,
+994662045032629,reglage,oui,14,0,0,0,0,0,0,Axel,
+768846950501888,test,non,,,,,,,,Axel,mal cadrée
+777509011853416,reglage,oui,1,0,0,0,0,0,10,Axel,
+650657119582287,reglage,oui,30,0,0,4,0,0,7,Axel,
+596426668418471,test,oui,9,0,0,0,0,1,10,Axel,
+967627352864793,reglage,oui,0,0,0,0,0,0,17,Axel,
+1387017713019225,reglage,oui,0,0,0,1,0,0,0,Axel,
+3917320681650713,reglage,oui,1,0,0,0,0,0,7,Axel,
+489684718895756,test,oui,6,0,0,0,0,2,5,Axel,
+2456281698101342,reglage,oui,0,0,0,3,0,1,0,Axel,
+943097253609639,test,oui,13,0,0,1,0,0,0,Axel,
+176037571073251,reglage,oui,0,0,0,1,0,0,3,Axel,1 tram
+4113814892181548,reglage,oui,19,2,0,0,0,0,5,Axel,
+1208102637485452,test,oui,18,0,0,0,0,0,1,Axel,
+299243168451377,reglage,oui,0,0,0,0,0,0,8,Axel,
+1649465612977940,test,oui,0,0,0,0,0,0,6,Axel,
+427415065163402,reglage,non,,,,,,,,Axel,rien a voir
+8220012631411164,reglage,oui,2,2,0,1,0,0,29,Axel,stationnes repris d Ilan (velos gares inclus)
+1483639059926647,test,oui,0,0,0,0,0,0,13,Axel,
+6181084325322934,test,oui,56,0,0,1,0,0,4,Axel,
+971712035638937,test,oui,0,0,0,0,0,0,6,Axel,
+26706589502373972,test,oui,0,0,0,0,0,0,12,Axel,
+828031888113666,test,oui,3,0,0,1,0,0,3,Axel,flou
+945214831833695,test,oui,0,1,0,0,0,0,10,Axel,
+1878653706055419,reglage,oui,0,0,0,4,0,1,0,Axel,
+2068976260501991,reglage,oui,0,0,0,0,0,0,3,Axel,
+744501479558107,reglage,oui,0,0,0,1,0,0,7,Axel,
+300293868380277,test,oui,0,0,0,1,0,0,5,Axel,
+2569909493368988,reglage,oui,17,0,0,0,0,0,0,Axel,
+487522189335541,test,oui,0,0,0,1,0,1,3,Axel,
+661667758002965,test,oui,0,0,0,1,0,0,6,Axel,
+321618116222696,test,oui,12,0,0,0,0,0,3,Axel,flou
+4381996675360390,reglage,oui,33,1,0,1,0,2,0,Axel,
+1249782782669267,reglage,oui,6,0,0,0,0,0,2,Axel,1 tram
+5367950523228923,test,oui,16,0,0,1,0,1,0,Axel,
+180536873841666,reglage,oui,1,1,0,1,0,0,0,Axel,
+2903564479916847,test,oui,0,0,0,2,0,1,2,Axel,
+956763399722910,reglage,oui,58,0,0,0,0,0,0,Ilan,
+839729736964881,reglage,oui,1,0,0,1,0,0,8,Ilan,
+318258766588786,test,oui,0,0,0,1,0,0,4,Ilan,
+8375279052522107,reglage,oui,7,2,0,1,0,0,26,Ilan,
+467995000984210,reglage,oui,1,1,0,1,1,2,0,Ilan,
+248360367852438,test,oui,32,3,1,1,0,0,1,Ilan,
+1002995118486288,reglage,oui,12,4,1,0,0,0,2,Ilan,tuk-tuk compté comme 2 roues motorisé
+1535542064635569,test,oui,0,0,0,0,0,0,15,Ilan,
+311862593681175,reglage,oui,2,0,0,0,0,1,0,Ilan,2 trams
+628245872157913,test,oui,10,0,0,0,0,0,0,Ilan,
+4054296577985692,test,oui,0,0,0,2,0,0,3,Ilan,personne qui attend le tram
+2190206731446267,test,oui,0,0,0,5,0,1,0,Ilan,
+646930580004612,reglage,oui,46,3,0,0,0,0,2,Ilan,
+966313402494731,test,oui,3,0,0,0,0,0,5,Ilan,
+962061688152629,test,oui,36,0,0,0,0,0,0,Ilan,2 policiers qui ne bougent pas
+780202280135000,test,oui,6,0,0,1,0,0,0,Ilan,
+8220012631411164,reglage,oui,3,4,0,1,0,0,29,Ilan,parking a vélo
+479007236484162,test,oui,0,0,0,2,0,0,0,Ilan,
+1550829789283242,test,oui,0,0,0,2,0,0,0,Ilan,
+522725215801042,reglage,oui,1,1,0,1,1,0,0,Ilan,
+131656368981099,reglage,non,,,,,,,,Ilan,intérieur
+517831897230789,reglage,oui,32,0,0,1,0,2,0,Ilan,
+486802100128068,reglage,oui,31,0,0,4,0,1,0,Ilan,
+651305925879317,test,oui,0,0,0,1,0,0,8,Ilan,
+191745016108046,test,oui,10,2,0,0,0,4,25,Ilan,
+1572394407250820,test,oui,0,0,0,5,0,1,0,Ilan,
+1135933947557471,reglage,oui,5,2,0,0,0,0,2,Ilan,tram + engin
+176037571073251,reglage,oui,0,0,0,1,0,0,4,Ilan,tram
+503203794146303,reglage,non,,,,,,,,Ilan,
+790661772627722,reglage,oui,74,4,1,0,0,0,0,Ilan,tuktuk
+1123655728492049,test,oui,26,0,0,0,0,0,0,Ilan,
+2546608358817946,test,oui,23,3,0,0,0,1,6,Ilan,tram
+946016622820842,test,oui,0,0,0,1,0,0,8,Ilan,
+1179471953387749,test,oui,3,1,1,0,0,0,4,Ilan,
+2696260524002002,reglage,oui,1,0,0,0,0,0,7,Ilan,
+945214831833695,test,oui,0,1,0,0,0,0,12,Ilan,
+1096408857664814,test,oui,80,2,0,7,0,1,1,Ilan,
+174477115549851,test,oui,27,0,0,0,0,0,3,Ilan,policiers
+1172366216539554,test,oui,0,0,0,0,0,0,0,Ilan,
+470114584264165,reglage,oui,10,2,0,1,0,0,4,Ilan,
+9390443284417882,test,oui,20,0,0,0,0,0,0,Ilan,
+1041837996345385,reglage,oui,0,0,0,2,0,0,8,Ilan,
+1859925464168064,reglage,oui,0,0,0,1,0,0,13,Ilan,
+494108755066000,reglage,oui,0,0,0,1,0,0,8,Ilan,
+311063023930185,reglage,oui,0,0,0,3,0,0,1,Ilan,
+311564511568842,test,oui,6,7,0,2,0,1,4,Ilan,un peu flou
+2903564479916847,test,oui,0,0,0,2,0,1,2,Ilan,
+1344700099348448,test,oui,18,0,0,0,0,0,3,Ilan,
+650208767319746,reglage,oui,16,8,0,0,0,0,3,Ilan,tram
+306070441014599,test,oui,2,0,0,4,0,0,9,Ilan,
+2456281698101342,reglage,oui,0,0,0,4,0,1,0,Ilan,
+519138416125091,reglage,oui,0,0,0,1,0,0,0,Ilan,
+856960804894368,reglage,oui,0,0,0,1,0,3,0,Ilan,
+1105987387128007,test,oui,5,3,0,0,0,0,1,Ilan,tram
+1012652904675997,test,oui,0,0,0,0,0,0,15,Ilan,
+639615134964828,test,oui,23,0,0,3,0,1,10,Ilan,
+6130643723718656,test,oui,4,2,0,0,0,0,0,Theo,
+600059035700228,test,oui,22,3,0,0,0,0,1,Theo,y'a un mec à côté de son vélo + ya un vehicule de chantier
+4806948762665420,reglage,non,,,,,,,,Theo,
+538534662656127,reglage,oui,25,0,0,0,0,3,4,Theo,
+957663798430322,test,non,,,,,,,,Theo,
+159369692778551,reglage,oui,0,0,0,2,0,0,2,Theo,
+1129606860885003,test,oui,0,0,0,0,0,3,9,Theo,
+427415065163402,reglage,non,,,,,,,,Theo,
+2569909493368988,reglage,oui,12,0,0,0,0,0,0,Theo,
+1374129230600093,test,oui,29,4,1,0,0,2,0,Theo,
+852196812987461,test,non,,,,,,,,Theo,
+4221068367911892,test,oui,26,7,0,0,0,1,4,Theo,
+503203794146303,reglage,non,,,,,,,,Theo,
+168719808514205,reglage,oui,21,1,0,0,0,0,0,Theo,1 tram
+164369155626696,reglage,oui,0,0,0,1,0,1,0,Theo,on voit un genre de véhicule sur la voie d'en face mais j'ai pas compté
+2177086472452275,reglage,oui,13,2,0,1,0,1,0,Theo,1 tram
+560225561811336,reglage,oui,0,0,0,2,0,0,1,Theo,
+700614299021468,test,oui,26,0,0,0,0,0,0,Theo,
+1012652904675997,test,oui,0,0,0,0,0,0,11,Theo,
+1512310185790195,test,oui,3,0,0,1,0,0,4,Theo,1 tram
+1550829789283242,test,oui,0,0,0,2,0,0,0,Theo,
+1887623765973676,test,oui,0,0,0,0,0,0,1,Theo,
+1569098129966257,test,non,,,,,,,,Theo,
+194612726837589,reglage,oui,6,0,0,0,0,0,0,Theo,1 poussette
+1027888687971643,test,oui,4,0,0,0,0,1,4,Theo,
+311564511568842,test,oui,15,8,0,1,0,2,3,Theo,
+198532018768374,test,oui,0,0,0,3,0,1,14,Theo,
+1283111869906944,reglage,oui,0,0,0,1,0,0,7,Theo,
+991022867248813,test,oui,0,0,0,0,0,0,13,Theo,
+2927804754097576,test,oui,18,0,0,2,2,0,0,Theo,
+777509011853416,reglage,oui,4,0,0,0,0,0,12,Theo,
+1851556332470525,reglage,oui,1,0,0,0,0,0,6,Theo,
+1394600542678552,test,oui,2,0,0,5,0,2,2,Theo,
+780202280135000,test,oui,3,0,0,1,0,0,0,Theo,
+982679000759465,test,oui,0,0,0,0,0,0,1,Theo,
+180536873841666,reglage,oui,1,1,0,1,0,1,0,Theo,
+2051599668606505,reglage,oui,9,1,0,1,0,1,5,Theo,1 vélo sans personne dessus
+4510729202492455,reglage,oui,0,0,0,1,0,0,8,Theo,
+432987202564642,test,oui,9,3,0,2,0,1,1,Theo,
+311862593681175,reglage,oui,2,0,0,0,0,1,0,Theo,2 trams
+1208102637485452,test,oui,18,0,0,0,0,0,0,Theo,1 genre de tuk-tuk
+1263668835608205,test,oui,0,0,0,0,0,0,16,Theo,
+6047348242059908,test,oui,31,0,0,0,0,0,0,Theo,
+1704161623108825,reglage,oui,0,0,0,0,0,0,21,Theo,
+142205482304048,test,oui,40,2,0,2,0,1,0,Theo,1 tram
+121910197552453,reglage,oui,31,0,0,2,0,0,0,Theo,
+2164753194300545,reglage,oui,2,0,0,5,0,2,2,Theo,je crois avoir dèjà vu cette image
+162036776865708,reglage,oui,113,4,0,0,0,0,1,Theo,sacré bordel
+26659137973745027,test,oui,9,0,0,0,0,0,3,Theo,
+650545066893617,reglage,oui,15,0,0,0,0,0,0,Theo,
+321123806194335,test,oui,3,0,0,1,0,0,7,Theo,
+1179471953387749,test,oui,4,1,1,0,0,0,1,Theo,tram et vélos seuls
+761641075669649,reglage,oui,24,3,0,0,0,1,2,Theo,
+4232414066809398,reglage,oui,0,0,0,4,0,1,0,Theo,
+1667896000916926,reglage,oui,1,0,0,0,0,0,5,Theo,
+457581601989912,reglage,oui,0,0,0,4,0,1,0,Theo,
+966313402494731,test,oui,3,0,0,0,0,0,5,Theo,
