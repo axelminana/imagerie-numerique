@@ -145,7 +145,7 @@ YOLO_BATCH_SIZE = 8                         # images par appel à YOLO
 N_DETECTION_EXAMPLES = 10                   # images annotées sauvegardées pour la soutenance
 EXAMPLES_DIR = "exemples_detection"
 PARKED_STRATEGIES: tuple[str, ...] = ("none", "geometry", "clip")
-DEFAULT_PARKED_STRATEGY = "geometry"
+DEFAULT_PARKED_STRATEGY = "clip"            # réglé le 17/12 sur la partie réglage des 3 zones
 PARKED_FOUR_WHEELERS: tuple[str, ...] = ("vehicules_legers", "camions")  # les bus ne sont jamais garés
 PARKED_LATERAL_RATIO = 1.0                  # décalage au centre, en largeurs de boîte (réglé le 17/12)
 PARKED_CLIP_PROMPTS: list[str] = [
@@ -158,7 +158,7 @@ MOVING_CLIP_PROMPTS: list[str] = [
     "the back of a car driving ahead in traffic",
     "a car waiting at a traffic light",
 ]
-PARKED_CLIP_THRESHOLD = 0.5                 # à régler
+PARKED_CLIP_THRESHOLD = 0.4                 # réglé le 17/12 sur la partie réglage des 3 zones
 PARKED_CLIP_MARGIN = 0.2                    # marge autour de la boîte, en fraction de sa taille
 
 # ---------------------------------------------------------------------------

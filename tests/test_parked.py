@@ -120,3 +120,30 @@ def test_mark_parked_clip(monkeypatch, tmp_path):
     assert [d["parked"] for d in dets] == [True, False, True]
     assert {d["parked_method"] for d in dets} == {"clip"}
     assert [d.get("parked_score") for d in dets] == [0.8, 0.1, None]    # gardé pour le réglage
+
+
+def test_nouveau_seuil_sans_relancer_clip(tmp_path):
+    rows = [
+        {"image_id": "1", "category": "vehicules_legers", "parked": True,
+         "parked_method": "clip", "parked_score": 0.45},
+        {"image_id": "1", "category": "camions", "parked": False,
+         "parked_method": "clip", "parked_score": 0.30},
+        {"image_id": "1", "category": "deux_roues", "parked": True,
+         "parked_method": "clip", "parked_score": ""},          # règle du conducteur
+        {"image_id": "1", "category": "pietons", "parked": "", "parked_method": ""},
+    ]
+    detection.write_detections(rows, tmp_path / config.DETECTIONS_FILE)
+    assert parked.rethreshold(tmp_path, 0.5) == 1               # seul le deux-roues reste garé
+    with open(tmp_path / config.DETECTIONS_FILE, encoding="utf-8") as handle:
+        import csv
+        result = [r["parked"] for r in csv.DictReader(handle)]
+    assert result == ["False", "False", "True", ""]
+    assert parked.rethreshold(tmp_path, 0.25) == 3
+
+
+def test_nouveau_seuil_sans_score(tmp_path):
+    detection.write_detections([{"image_id": "1", "category": "vehicules_legers",
+                                 "parked": False, "parked_method": "geometry"}],
+                               tmp_path / config.DETECTIONS_FILE)
+    with pytest.raises(RuntimeError, match="aucun score"):
+        parked.rethreshold(tmp_path)
